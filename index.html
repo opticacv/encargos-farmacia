@@ -172,6 +172,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lstrip{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:17pt;text-align:center;padding:1.5mm 1mm}
 .lmain{flex-direction:column;align-items:stretch;padding:2mm 3mm}.lcode{font-size:26pt}.lmain svg{width:24mm;height:24mm;align-self:center}}
 .nopref .onpref{display:none!important}body:not(.nopref) .offpref{display:none!important}
+.nvbox{width:min(520px,100%);max-height:92vh;overflow:auto;text-align:left}.nvbox .sel{width:100%;box-sizing:border-box;margin-bottom:8px;font:inherit}.nvbox textarea.sel{resize:vertical}.nvt{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 10px}.nvt label{display:flex;gap:6px;align-items:center;font-weight:600}.nvbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.nverr{color:#a3301f;font-weight:600;min-height:1.2em;margin:4px 0}#out-wa{text-decoration:none}#out-wa[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -202,7 +203,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div>
       <h2>Encargos de WhatsApp</h2>
       <p class="sub">Separados de los encargos del mostrador. Cada encargo tiene un solo botón con el siguiente paso. Al recepcionarlo eliges el sitio de tu distribución y sale la etiqueta. Al pulsar <b>Avisar al paciente</b>, le llega el WhatsApp.</p>
-      <div class="legend"><span><span class="code WR">WR</span> reserva con receta (se dispensa en mostrador)</span><span><span class="code WL">WL</span> sin receta</span><button class="btn g" id="wipe">Vaciar todo</button><button class="btn g" id="reset">Cargar ejemplos</button><button class="btn" id="practiceIns">Practicar receta: insulina</button><button class="btn g" id="practice">Practicar encargo mixto</button></div>
+      <div class="legend"><span><span class="code WR">WR</span> reserva con receta (se dispensa en mostrador)</span><span><span class="code WL">WL</span> sin receta</span><button class="btn" id="newEnc" style="background:#1e3443">+ Nuevo encargo</button><button class="btn g" id="wipe">Vaciar todo</button><button class="btn g" id="reset">Cargar ejemplos</button><button class="btn" id="practiceIns">Practicar receta: insulina</button><button class="btn g" id="practice">Practicar encargo mixto</button></div>
       <div id="guide"></div>
       <div id="boardLeg"></div>
       <div class="board" id="board"></div>
@@ -286,6 +287,16 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
 </section>
 </main>
+<div id="nuevo" class="pinov" hidden role="dialog" aria-modal="true" aria-labelledby="nvh"><form id="nvf" class="pinbox nvbox" novalidate><h3 id="nvh" style="margin:0 0 4px">Nuevo encargo de WhatsApp</h3><p class="sub" style="margin:0 0 10px">Apunta aquí lo que ha pedido el paciente por WhatsApp. Al guardar te damos el mensaje de respuesta para copiar.</p>
+<label class="f">Tipo</label><div class="nvt"><label><input type="radio" name="nvtipo" value="WR" checked> Con receta (WR)</label><label><input type="radio" name="nvtipo" value="WL"> Sin receta (WL)</label><label><input type="radio" name="nvtipo" value="MIX"> Las dos</label></div>
+<label class="f" for="nv-name">Nombre del paciente</label><input id="nv-name" class="sel" autocomplete="off" maxlength="60">
+<label class="f" for="nv-tel">Teléfono (WhatsApp)</label><input id="nv-tel" class="sel" inputmode="tel" maxlength="20" placeholder="600 000 000">
+<div id="nv-rbox"><label class="f" for="nv-r">Medicamentos con receta</label><textarea id="nv-r" class="sel" rows="2" maxlength="300"></textarea></div>
+<div id="nv-lbox" hidden><label class="f" for="nv-l">Productos sin receta</label><textarea id="nv-l" class="sel" rows="2" maxlength="300"></textarea></div>
+<label class="f" for="nv-lang">Idioma del paciente</label><select id="nv-lang" class="sel"><option value="es">Español</option><option value="en">Inglés</option><option value="de">Alemán</option><option value="nl">Holandés</option><option value="it">Italiano</option><option value="other">Otro (se atiende en inglés)</option></select><input id="nv-other" class="sel" placeholder="¿Qué idioma?" maxlength="30" hidden>
+<label class="f" for="nv-nota">Notas (opcional)</label><input id="nv-nota" class="sel" maxlength="120">
+<p id="nv-err" class="nverr" role="alert"></p><div class="nvbtns"><button type="button" class="btn g" id="nv-cancel">Cancelar</button><button type="submit" class="btn">Guardar con mi código</button></div></form></div>
+<div id="outov" class="pinov" hidden role="dialog" aria-modal="true" aria-labelledby="outh"><div class="pinbox nvbox"><h3 id="outh" style="margin:0 0 4px">Mensaje para WhatsApp</h3><p class="sub" id="outsub" style="margin:0 0 8px"></p><textarea id="outt" class="sel" rows="11" readonly></textarea><div class="nvbtns"><button type="button" class="btn g" id="out-close">Cerrar</button><a class="btn g" id="out-wa" target="_blank" rel="noopener">Abrir en WhatsApp</a><button type="button" class="btn" id="out-copy">Copiar</button></div></div></div>
 <div id="who" class="pinov" hidden role="dialog" aria-modal="true" aria-labelledby="whoh"><div class="pinbox"><h3 id="whoh" style="margin:0 0 2px;text-align:center">Tu código</h3><p class="sub" id="whot" style="margin:0 0 10px;text-align:center"></p><div class="dots" id="dots" aria-live="polite"><i></i><i></i><i></i><i></i></div><p id="whoerr" style="color:#b3261e;min-height:1.4em;margin:4px 0;text-align:center"></p><div class="pad" id="pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="x" class="pad-s">Cancelar</button><button type="button" data-k="0">0</button><button type="button" data-k="b" class="pad-s" aria-label="Borrar">⌫</button></div></div></div>
 <dialog id="ed"><form id="edf" method="dialog"><h3 id="edt" style="margin:0 0 10px"></h3><div id="edloc"><label class="f" for="ed-loc">Ubicación</label><select id="ed-loc" class="sel" style="width:100%"></select></div><div id="eddes"><label class="f" for="ed-des">Se puede recoger desde</label><input type="datetime-local" id="ed-des" class="sel"><div class="plazo" id="ed-lim"></div></div><label class="f" for="ed-nota">Notas</label><textarea id="ed-nota" class="sel" rows="3" style="width:100%" placeholder="Por ejemplo: viene su hija a recogerlo"></textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="edsave" type="submit">Guardar</button><button class="btn g" type="button" id="edcancel">Cancelar</button></div></form></dialog>
 <dialog id="lab"><div id="labbody"></div><p class="note noprint" id="labnote" hidden>Dentro de Claude no se puede imprimir. Abre el archivo de la app en Chrome (en el móvil Android o en el ordenador) y elige la impresora Brother con papel de 62 mm (DK-22205).</p><div class="acts noprint" style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="labprint">Imprimir</button><button class="btn g" id="labclose">Cerrar</button></div></dialog>
@@ -400,17 +411,17 @@ board.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)re
  act(b,d)});
 const act=(b,d)=>{const who=d.who;
  if(d.leer){const e=find(d.leer);e.leido=who.name;e.leidoCode=who.code;e.leidoAt=toLocal(new Date());logA(e,'Leído',who)}
- else if(d.mv){const e=find(d.mv);if(!canOrder(e))return;const v=d.des||defDesde();e.desde=v;e.limite=limiteDe(v,e.code);e.st='Pedido';logA(e,'Pedido',who);if(e.mine){const L=LG(e.lang),f=pre(e.code)==='WR'?L.orderedR:L.orderedL;say(f(esc(e.code),esc(lfdh(e.desde,e.lang)),plz(e.code),esc(lfdia(e.limite,e.lang))))}}
+ else if(d.mv){const e=find(d.mv);if(!canOrder(e))return;const v=d.des||defDesde();e.desde=v;e.limite=limiteDe(v,e.code);e.st='Pedido';logA(e,'Pedido',who);{const L=LG(e.lang),f=pre(e.code)==='WR'?L.orderedR:L.orderedL;send(e,f(esc(e.code),esc(lfdh(e.desde,e.lang)),plz(e.code),esc(lfdia(e.limite,e.lang))))}}
  else if(d.back){const e=find(d.back);e.st=STATES[STATES.indexOf(e.st)-1];logA(e,'Deshecho, vuelve a '+TITLES[STATES.indexOf(e.st)],who)}
  else if(d.rec){const e=find(d.rec);e.loc=d.dst;logA(e,'Recepcionado en '+((LOCS.find(l=>l.id===d.dst)||{}).name||''),who);e.frio=!!(locOf(e)||{}).frio;e.wd=new Date().getDay();e.st='Guardado';save();renderBoard();label(e);return}
- else if(d.av){const e=find(d.av);e.st='Avisado';logA(e,'Avisado',who);if(e.mine)notifyReady(e)}
+ else if(d.av){const e=find(d.av);e.st='Avisado';logA(e,'Avisado',who);notifyReady(e)}
  else if(d.go){show('recogida');lookup(d.go);return}
  else if(d.lab){label(find(d.lab));return}
  else if(d.ed){openEd(find(d.ed));return}
  else if(d.biz){const e=find(d.biz);const v=d.imp;if(!/^\d+([.,]\d{1,2})?$/.test(v)){b.textContent='Pon el importe';return}logA(e,'Importe enviado: '+v.replace('.',',')+' €',who);e.imp=v.replace('.',',');const t=eur(e.imp),s=Math.round(t*CFG.minPct)/100;
-  if(!CFG.pref){let a=d.ab?eur(d.ab):s;if(d.ab&&!/^\d+([.,]\d{1,2})?$/.test(d.ab)){b.textContent='Revisa lo que debe abonar';return}if(a<s){b.textContent='Mínimo '+fmt(s)+' € ('+CFG.minPct+' %)';return}if(a>t)a=t;e.abono=a;e.quiere=a>=t?'total':'senal';e.sent=true;if(e.mine){const L=LG(e.lang);say(L.amountFix(esc(e.code),fmt(t),fmt(a),a<t?fmt(Math.round((t-a)*100)/100):''))}else{b.textContent='Mensaje listo para enviar';save();return}}
-  else{e.sent=true;if(e.mine){const L=LG(e.lang);say(L.amount(esc(e.code),fmt(t),fmt(s)));payFor=e;const B=[['pay:total',L.pay100(fmt(t))],['pay:senal',L.paySen(fmt(s))]];OPT={};B.forEach(([k,l])=>OPT[l]=k);opts.innerHTML=B.map(([k,l])=>`<button type="button">${esc(l)}</button>`).join('')}else{b.textContent='Mensaje listo para enviar';save();return}}}
- else if(d.paid){const e=find(d.paid);const v=d.imp;if(v)e.imp=v.replace('.',',');e.pag=d.k;logA(e,'Bizum recibido ('+(e.abono!=null&&!CFG.pref?fmt(e.abono)+' €':(d.k==='total'?'100':CFG.minPct)+' %')+')',who);if(e.mine){const L=LG(e.lang);say(e.pag==='senal'?L.paidSen(esc(e.code),fmt(resto(e))):L.paidTot(esc(e.code),L))}}
+  if(!CFG.pref){let a=d.ab?eur(d.ab):s;if(d.ab&&!/^\d+([.,]\d{1,2})?$/.test(d.ab)){b.textContent='Revisa lo que debe abonar';return}if(a<s){b.textContent='Mínimo '+fmt(s)+' € ('+CFG.minPct+' %)';return}if(a>t)a=t;e.abono=a;e.quiere=a>=t?'total':'senal';e.sent=true;{const L=LG(e.lang);send(e,L.amountFix(esc(e.code),fmt(t),fmt(a),a<t?fmt(Math.round((t-a)*100)/100):''))}}
+  else{e.sent=true;if(e.mine){const L=LG(e.lang);say(L.amount(esc(e.code),fmt(t),fmt(s)));payFor=e;const B=[['pay:total',L.pay100(fmt(t))],['pay:senal',L.paySen(fmt(s))]];OPT={};B.forEach(([k,l])=>OPT[l]=k);opts.innerHTML=B.map(([k,l])=>`<button type="button">${esc(l)}</button>`).join('')}else{const L=LG(e.lang);send(e,L.amount(esc(e.code),fmt(t),fmt(s)))}}}
+ else if(d.paid){const e=find(d.paid);const v=d.imp;if(v)e.imp=v.replace('.',',');e.pag=d.k;logA(e,'Bizum recibido ('+(e.abono!=null&&!CFG.pref?fmt(e.abono)+' €':(d.k==='total'?'100':CFG.minPct)+' %')+')',who);{const L=LG(e.lang);send(e,e.pag==='senal'?L.paidSen(esc(e.code),fmt(resto(e))):L.paidTot(esc(e.code),L))}}
  save();renderBoard()};
 document.getElementById('reset').onclick=()=>{S=sample();save();renderBoard();startChat()};
 {const w=document.getElementById('wipe');let armed=0;w.onclick=()=>{if(Date.now()-armed>5000){armed=Date.now();w.textContent='¿Seguro? Toca otra vez para borrar todo';w.classList.add('warn');setTimeout(()=>{if(Date.now()-armed>=4900){w.textContent='Vaciar todo';w.classList.remove('warn')}},5000);return}
@@ -632,10 +643,37 @@ const handle=t=>{opts.innerHTML='';say(esc(t),true);const k=OPT[t]||'';OPT={};
  else if(step==='itemsL'){draft.itemsL=t;step='name';ask(L.askName)}
  else if(step==='name'){draft.name=t;finish()}
  else if(step==='done'){startChat()}};
+// --- Encargos que llegan por WhatsApp real: los apunta el equipo y copia la respuesta.
+const waTxt=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<br\s*\/?>/gi,'\n').replace(/<b>\s*/gi,'*').replace(/\s*<\/b>/gi,'*');d.querySelectorAll('svg,img,.lopd,.lopdph').forEach(x=>x.remove());return d.textContent.replace(/\*\*/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()};
+const waNum=t=>{let n=String(t||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===9)n='34'+n;return n.length>=10?n:''};
+const send=(e,h)=>{if(e.mine){say(h);return}showOut(e,waTxt(h))};
+const showOut=(e,t)=>{const o=document.getElementById('outov');document.getElementById('outt').value=t;document.getElementById('outsub').textContent=`${e.name} · ${e.code}${e.tel?' · '+e.tel:''}. Cópialo y pégalo en su chat de WhatsApp.`;
+ const n=waNum(e.tel),a=document.getElementById('out-wa');a.hidden=!n;if(n)a.href='https://wa.me/'+n+'?text='+encodeURIComponent(t);const c=document.getElementById('out-copy');c.textContent='Copiar';o.hidden=false;c.focus()};
+document.getElementById('out-copy').onclick=async()=>{const ta=document.getElementById('outt'),c=document.getElementById('out-copy');try{await navigator.clipboard.writeText(ta.value)}catch(_){ta.select();document.execCommand('copy')}c.textContent='Copiado ✓'};
+document.getElementById('out-close').onclick=()=>{document.getElementById('outov').hidden=true};
+{const f=document.getElementById('nvf'),ov=document.getElementById('nuevo'),$v=id=>document.getElementById(id);
+ const tipo=()=>f.querySelector('input[name=nvtipo]:checked').value;
+ const sync=()=>{const t=tipo();$v('nv-rbox').hidden=t==='WL';$v('nv-lbox').hidden=t==='WR';$v('nv-other').hidden=$v('nv-lang').value!=='other'};
+ f.querySelectorAll('input[name=nvtipo]').forEach(x=>x.onchange=sync);$v('nv-lang').onchange=sync;
+ $v('newEnc').onclick=()=>{f.reset();$v('nv-err').textContent='';sync();ov.hidden=false;$v('nv-name').focus()};
+ $v('nv-cancel').onclick=()=>{ov.hidden=true};
+ f.onsubmit=ev=>{ev.preventDefault();const t=tipo(),name=$v('nv-name').value.trim(),tel=$v('nv-tel').value.trim(),r=$v('nv-r').value.trim(),l=$v('nv-l').value.trim(),lang=$v('nv-lang').value,other=$v('nv-other').value.trim(),nota=$v('nv-nota').value.trim();
+  const err=m=>{$v('nv-err').textContent=m};
+  if(!name)return err('Falta el nombre del paciente.');if(t!=='WL'&&!r)return err('Falta qué medicamentos con receta.');if(t!=='WR'&&!l)return err('Falta qué productos sin receta.');
+  ov.hidden=true;
+  askWho('Nuevo encargo · '+name,who=>{const lg=lang==='other'?'en':lang,L=LG(lg);
+   const base={name,tel,st:'Recibido',t:hm(),mine:false,frio:false,wd:new Date().getDay(),lang:lang==='other'?'en':lang,langOther:lang==='other'?other:'',leido:who.name,leidoCode:who.code,leidoAt:toLocal(new Date()),sip:''};
+   if(nota)base.nota=nota;
+   const mkE=(code,items,extra)=>{const e={...base,code,items,...extra};e.log=[];logA(e,'Apuntado (WhatsApp)',who);logA(e,'Leído',who);return e};
+   let msg,first;
+   if(t==='MIX'){const c1=mk('WR'),c2=mk('WL');S.list.push(first=mkE(c1,r,{pair:c2}),mkE(c2,l,{pair:c1,imp:'',pag:'no'}));msg=L.gotMix(c1,c2,L)}
+   else{const c=mk(t);first=mkE(c,t==='WR'?r:l,t==='WL'?{imp:'',pag:'no'}:{});S.list.push(first);msg=t==='WR'?L.gotR(c):L.gotL(c,L)}
+   save();renderBoard();showOut(first,waTxt(msg))});
+  return false}}
 const notifyReady=e=>{const wr=pre(e.code)==='WR',L=LG(e.lang),n=plz(e.code),lim=esc(lfdia(e.limite||limiteDe(toLocal(new Date()),e.code),e.lang));
- if(wr){say(L.readyR(esc(e.code),lim,n)+qr(e.code));return}
+ if(wr){send(e,L.readyR(esc(e.code),lim,n)+qr(e.code));return}
  const pay=e.pag==='senal'?L.owe(fmt(resto(e))):e.pag==='no'?L.payAtPick:'';
- say(L.readyL(esc(e.code),esc(lfdh(e.desde||toLocal(new Date()),e.lang)),n,lim)+(pref(e)?L.readyPref(L):L.readyNorm)+pay+'.'+qr(e.code))};
+ send(e,L.readyL(esc(e.code),esc(lfdh(e.desde||toLocal(new Date()),e.lang)),n,lim)+(pref(e)?L.readyPref(L):L.readyNorm)+pay+'.'+qr(e.code))};
 opts.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)handle(b.textContent)});
 document.getElementById('chatf').addEventListener('submit',ev=>{ev.preventDefault();const t=chatin.value.trim();if(!t||step==='consent'&&!LG(draft.lang).okWords.test(t))return;chatin.value='';handle(t)});
 // recogida
