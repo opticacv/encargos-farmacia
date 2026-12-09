@@ -172,7 +172,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .lstrip{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:17pt;text-align:center;padding:1.5mm 1mm}
 .lmain{flex-direction:column;align-items:stretch;padding:2mm 3mm}.lcode{font-size:26pt}.lmain svg{width:24mm;height:24mm;align-self:center}}
 .nopref .onpref{display:none!important}body:not(.nopref) .offpref{display:none!important}
-.nvbox{width:min(520px,100%);max-height:92vh;overflow:auto;text-align:left}.nvbox .sel{width:100%;box-sizing:border-box;margin-bottom:8px;font:inherit}.nvbox textarea.sel{resize:vertical}.nvt{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 10px}.nvt label{display:flex;gap:6px;align-items:center;font-weight:600}.nvbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.nverr{color:#a3301f;font-weight:600;min-height:1.2em;margin:4px 0}#out-wa{text-decoration:none}#out-wa[hidden]{display:none}
+.nvbox{width:min(520px,100%);max-height:92vh;overflow:auto;text-align:left}.nvbox .sel{width:100%;box-sizing:border-box;margin-bottom:8px;font:inherit}.nvbox textarea.sel{resize:vertical}.nvt{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 10px}.nvt label{display:flex;gap:6px;align-items:center;font-weight:600}.nvbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.nvpaste{background:#e3f5f2;border-radius:8px;padding:8px 10px;margin:0 0 10px}.nverr{color:#a3301f;font-weight:600;min-height:1.2em;margin:4px 0}#out-wa{text-decoration:none}#out-wa[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -288,6 +288,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </section>
 </main>
 <div id="nuevo" class="pinov" hidden role="dialog" aria-modal="true" aria-labelledby="nvh"><form id="nvf" class="pinbox nvbox" novalidate><h3 id="nvh" style="margin:0 0 4px">Nuevo encargo de WhatsApp</h3><p class="sub" style="margin:0 0 10px">Apunta aquí lo que ha pedido el paciente por WhatsApp. Al guardar te damos el mensaje de respuesta para copiar.</p>
+<div class="nvpaste"><label class="f" for="nv-paste">Pega aquí el mensaje del paciente (opcional)</label><textarea id="nv-paste" class="sel" rows="3" placeholder="Mantén pulsado el mensaje en WhatsApp → Copiar, y pégalo aquí"></textarea><div class="nvbtns" style="justify-content:flex-start;margin:0 0 6px"><button type="button" class="btn g" id="nv-pastebtn">📋 Pegar</button><button type="button" class="btn" id="nv-fill">Rellenar</button><span id="nv-fillmsg" class="sub" style="align-self:center"></span></div></div>
 <label class="f">Tipo</label><div class="nvt"><label><input type="radio" name="nvtipo" value="WR" checked> Con receta (WR)</label><label><input type="radio" name="nvtipo" value="WL"> Sin receta (WL)</label><label><input type="radio" name="nvtipo" value="MIX"> Las dos</label></div>
 <label class="f" for="nv-name">Nombre del paciente</label><input id="nv-name" class="sel" autocomplete="off" maxlength="60">
 <label class="f" for="nv-tel">Teléfono (WhatsApp)</label><input id="nv-tel" class="sel" inputmode="tel" maxlength="20" placeholder="600 000 000">
@@ -670,6 +671,37 @@ document.getElementById('out-close').onclick=()=>{document.getElementById('outov
    else{const c=mk(t);first=mkE(c,t==='WR'?r:l,t==='WL'?{imp:'',pag:'no'}:{});S.list.push(first);msg=t==='WR'?L.gotR(c):L.gotL(c,L)}
    save();renderBoard();showOut(first,waTxt(msg))});
   return false}}
+// Pegar el mensaje del paciente y rellenar el formulario.
+const parseMsg=raw=>{const r={name:'',tel:'',R:[],L:[],tipo:''};let lines=String(raw||'').replace(/\r/g,'').split('\n');let sender='';
+ const SIN=/\b(sin receta|without (a )?prescription|ohne rezept|zonder recept|senza ricetta)\b/i,CON=/\b(con receta|with (a )?prescription|mit rezept|met recept|con ricetta|receta)\b/i;
+ lines=lines.map(l=>{const m=l.match(/^\s*\[[^\]]{4,30}\]\s*([^:]{1,40}):\s?(.*)$/);if(m){sender=sender||m[1].trim();return m[2]}return l});
+ let txt=lines.join('\n').replace(/\bencargo\b[ \t:.,\-]*/gi,' ').trim();
+ const tm=txt.match(/(\+?\d[\d \-]{7,16}\d)/);if(tm&&tm[1].replace(/\D/g,'').length>=9)r.tel=tm[1].trim();
+ const rest=[];txt.split('\n').map(l=>l.trim()).forEach(l=>{let m;if(r.tel)l=l.replace(r.tel,'').trim();l=l.replace(/^[,.;:\-\s]+|[,;:\-\s]+$/g,'');if(!l)return;
+  if(/^(hola|buenas( tardes| noches)?|buenos d[ií]as|hello|hi|hallo|guten tag|goedendag|ciao|buongiorno|gracias|thanks|danke)[\s,.!]*$/i.test(l))return;
+  if(m=l.match(/^(nombre|name|naam|nome|paciente|a nombre de)\s*[:\-]\s*(.+)$/i))r.name=m[2].trim();
+  else if(m=l.match(/^(tel[eé]fono|tel\.?|tfno\.?|m[oó]vil|phone|telefon|telefono)\s*[:\-]\s*(.+)$/i))r.tel=m[2].trim();
+  else if(m=l.match(/^(productos?|medicamentos?|products?|produkte?|producten|prodott[io]|farmac[io]|pedido|quiero)\s*[:\-]\s*(.+)$/i))rest.push(m[2].trim());
+  else rest.push(l)});
+ if(!r.name&&rest.length>1&&rest[0].length<=40&&!/\d/.test(rest[0])&&!SIN.test(rest[0])&&!CON.test(rest[0])&&rest[0].split(/\s+/).length<=4)r.name=rest.shift();
+ if(!r.name)r.name=sender;
+ const clean=x=>x.replace(SIN,'').replace(CON,'').replace(/\s{2,}/g,' ').replace(/^(y|and|und|en|e)\s+/i,'').replace(/^[,.;\s]+|[,.;\s]+$/g,'');
+ rest.forEach(l=>{(SIN.test(l)?r.L:r.R).push(clean(l)||l)});
+ const anyS=rest.some(l=>SIN.test(l)),anyC=rest.some(l=>!SIN.test(l)&&CON.test(l));
+ r.tipo=anyS&&anyC?'MIX':anyS?'WL':anyC?'WR':'';
+ if(r.tipo==='WL'){r.L=r.R.concat(r.L);r.R=[]}
+ return r};
+{const $v=id=>document.getElementById(id);
+ const fill=()=>{const r=parseMsg($v('nv-paste').value);const got=[];
+  if(r.tipo){const x=document.querySelector(`input[name=nvtipo][value=${r.tipo}]`);x.checked=true;x.dispatchEvent(new Event('change'))}
+  const t=document.querySelector('input[name=nvtipo]:checked').value;
+  if(r.name){$v('nv-name').value=r.name;got.push('nombre')}if(r.tel){$v('nv-tel').value=r.tel;got.push('teléfono')}
+  const all=r.R.concat(r.L).filter(Boolean);if(all.length){if(t==='MIX'){$v('nv-r').value=r.R.filter(Boolean).join(', ');$v('nv-l').value=r.L.filter(Boolean).join(', ')}else if(t==='WL')$v('nv-l').value=all.join(', ');else $v('nv-r').value=all.join(', ');got.push('productos')}
+  $v('nv-fillmsg').textContent=got.length?'Rellenado: '+got.join(', ')+'. Revísalo.':'No he encontrado datos: rellénalo a mano.'};
+ $v('nv-fill').onclick=fill;
+ $v('nv-pastebtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$v('nv-paste').value=t;fill();return}}catch(_){}$v('nv-paste').focus();$v('nv-fillmsg').textContent='Mantén pulsado el recuadro y elige Pegar.'};
+ $v('nv-paste').addEventListener('paste',()=>setTimeout(fill,50));
+ $v('newEnc').addEventListener('click',()=>{$v('nv-fillmsg').textContent=''})}
 const notifyReady=e=>{const wr=pre(e.code)==='WR',L=LG(e.lang),n=plz(e.code),lim=esc(lfdia(e.limite||limiteDe(toLocal(new Date()),e.code),e.lang));
  if(wr){send(e,L.readyR(esc(e.code),lim,n)+qr(e.code));return}
  const pay=e.pag==='senal'?L.owe(fmt(resto(e))):e.pag==='no'?L.payAtPick:'';
