@@ -678,6 +678,7 @@ const parseMsg=raw=>{const r={name:'',tel:'',R:[],L:[],tipo:''};let lines=String
  let txt=lines.join('\n').replace(/\bencargo\b[ \t:.,\-]*/gi,' ').trim();
  const tm=txt.match(/(\+?\d[\d \-]{7,16}\d)/);if(tm&&tm[1].replace(/\D/g,'').length>=9)r.tel=tm[1].trim();
  const rest=[];txt.split('\n').map(l=>l.trim()).forEach(l=>{let m;if(r.tel)l=l.replace(r.tel,'').trim();l=l.replace(/^[,.;:\-\s]+|[,;:\-\s]+$/g,'');if(!l)return;
+  if(/^(nombre|name|naam|nome|productos?|medicamentos?|products?|tel[eé]fono|phone)\s*[:\-]?\s*$/i.test(l))return;
   if(/^(hola|buenas( tardes| noches)?|buenos d[ií]as|hello|hi|hallo|guten tag|goedendag|ciao|buongiorno|gracias|thanks|danke)[\s,.!]*$/i.test(l))return;
   if(m=l.match(/^(nombre|name|naam|nome|paciente|a nombre de)\s*[:\-]\s*(.+)$/i))r.name=m[2].trim();
   else if(m=l.match(/^(tel[eé]fono|tel\.?|tfno\.?|m[oó]vil|phone|telefon|telefono)\s*[:\-]\s*(.+)$/i))r.tel=m[2].trim();
