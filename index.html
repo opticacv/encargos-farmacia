@@ -345,8 +345,9 @@ const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'
 const pre=c=>c.slice(0,2);
 const ubic=e=>{const l=locOf(e);return l?l.name:(e.frio?'Nevera':'Balda '+DIAS[e.wd]+' · '+e.fr)};
 const LKEY='fsa-ubicaciones-v1';
-const defLocs=()=>[{id:'b1',name:'Balda 1',frio:false,on:true},{id:'b2',name:'Balda 2',frio:false,on:true},{id:'b3',name:'Balda 3 · Cajón A',frio:false,on:true},{id:'nv',name:'Nevera',frio:true,on:true},{id:'bm',name:'Bajo mostrador',frio:false,on:true}];
+const defLocs=()=>[{id:'b1',name:'Balda 1',frio:false,on:true},{id:'b2',name:'Balda 2',frio:false,on:true},{id:'b3',name:'Balda 3 · Cajón A',frio:false,on:true},{id:'nv',name:'Nevera',frio:true,on:true},{id:'bm',name:'Bajo mostrador',frio:false,on:true},{id:'ar',name:'Armario',frio:false,on:true}];
 let LOCS;try{LOCS=JSON.parse(localStorage.getItem(LKEY))}catch(x){}if(!Array.isArray(LOCS)||!LOCS.length)LOCS=defLocs();
+{const al=LOCS.find(l=>/^almac[eé]n$/i.test((l.name||'').trim()));if(al&&!LOCS.some(l=>/^armario$/i.test(l.name)))al.name='Armario';if(!LOCS.some(l=>/^armario$/i.test(l.name)))LOCS.push({id:'ar',name:'Armario',frio:false,on:true});try{localStorage.setItem(LKEY,JSON.stringify(LOCS))}catch(x){}}
 const saveLocs=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LOCS))}catch(x){}};
 const locOf=e=>LOCS.find(l=>l.id===e.loc);
 const used=id=>S.list.filter(e=>e.loc===id&&(e.st==='Guardado'||e.st==='Avisado')).length;
